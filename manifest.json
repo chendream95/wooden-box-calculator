@@ -1,0 +1,22 @@
+
+{
+  "id": "/wooden-box-calculator/",
+  "name": "木箱报价计算器",
+  "short_name": "木箱报价",
+  "description": "一款简单实用的木箱报价计算工具，支持按平方米和立方米计算，支持多个木箱连续报价。",
+  "lang": "zh-CN",
+  "start_url": "/wooden-box-calculator/",
+  "scope": "/wooden-box-calculator/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f5f8",
+  "theme_color": "#1769aa",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
