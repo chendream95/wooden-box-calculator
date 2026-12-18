@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>木箱报价计算器</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#f3f5f8;color:#222;font-family:Arial,"Microsoft YaHei",sans-serif}
+.app{max-width:600px;margin:auto}
+h2{text-align:center;color:#1769aa;margin:12px 0 22px}
+.panel{background:white;padding:16px;border-radius:14px;margin-bottom:14px;box-shadow:0 2px 8px #0001}
+label{display:block;font-size:15px;font-weight:bold;margin:10px 0 6px}
+input,select{width:100%;height:46px;border:1px solid #ccd2da;border-radius:8px;padding:8px;font-size:17px;background:white}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+button{border:0;border-radius:9px;padding:13px;font-size:16px;font-weight:bold;cursor:pointer}
+.add{background:#1769aa;color:white;width:100%}
+.remove{background:#ffeded;color:#c33;padding:9px 14px;margin-top:12px}
+.result{background:#eaf4ff;border-radius:12px;padding:16px;margin-top:12px}
+.money{font-size:30px;color:#087b45;font-weight:bold}
+.item-title{display:flex;justify-content:space-between;align-items:center}
+.small{color:#666;font-size:13px}
+.total{font-size:27px;font-weight:bold;color:#087b45}
+</style>
+</head>
+<body>
+<div class="app">
+<h2>📦 木箱报价计算器</h2>
+
+<div class="panel">
+<label>报价方式</label>
+<select id="mode" onchange="calculate()">
+<option value="area">按平方米报价（元/㎡）</option>
+<option value="volume">按立方米报价（元/m³）</option>
+</select>
+<label>报价单价</label>
+<input id="price" type="number" min="0" step="0.01" placeholder="请输入单价" oninput="calculate()">
+</div>
+
+<div id="items"></div>
+
+<div class="panel">
+<button class="add" onclick="addItem()">＋ 添加一个木箱</button>
+</div>
+
+<div class="panel result">
+<div class="small">所有木箱合计金额</div>
+<div class="total" id="total">¥ 0.00</div>
+<div id="details" class="small" style="margin-top:10px"></div>
+</div>
+</div>
+
+<script>
+let count=0;
+
+function addItem(){
+ count++;
+ const div=document.createElement('div');
+ div.className='panel item';
+ div.innerHTML=`
+ <div class="item-title">
+ <b>木箱 ${count}</b>
+ <span class="small">尺寸单位：毫米</span>
+ </div>
+ <div class="grid">
+ <div><label>长度</label><input class="len" type="number" min="0" placeholder="长" oninput="calculate()"></div>
+ <div><label>宽度</label><input class="wid" type="number" min="0" placeholder="宽" oninput="calculate()"></div>
+ <div><label>高度</label><input class="hei" type="number" min="0" placeholder="高" oninput="calculate()"></div>
+ </div>
+ <label>数量（个）</label>
+ <input class="qty" type="number" min="1" value="1" oninput="calculate()">
+ <div class="result">
+ <div class="small">计算面积 / 体积</div>
+ <b class="measure">0</b>
+ <div class="small" style="margin-top:8px">本项金额</div>
+ <div class="money subtotal">¥ 0.00</div>
+ </div>
+ <button class="remove" onclick="this.closest('.item').remove();calculate()">删除此木箱</button>
+ `;
+ document.getElementById('items').appendChild(div);
+ calculate();
+}
+
+function calculate(){
+ const mode=document.getElementById('mode').value;
+ const price=Math.max(0,Number(document.getElementById('price').value)||0);
+ let total=0,measureTotal=0;
+ document.querySelectorAll('.item').forEach(item=>{
+ const l=Number(item.querySelector('.len').value)||0;
+ const w=Number(item.querySelector('.wid').value)||0;
+ const h=Number(item.querySelector('.hei').value)||0;
+ const q=Math.max(0,Number(item.querySelector('.qty').value)||0);
+ let measure=0;
+ if(l>0&&w>0&&h>0){
+ measure=mode==='area'?2*(l*w+l*h+w*h)/1000000:l*w*h/1000000000;
+ }
+ const amount=measure*price*q;
+ total+=amount;
+ measureTotal+=measure*q;
+ item.querySelector('.measure').textContent=measure.toFixed(4)+(mode==='area'?' ㎡':' m³');
+ item.querySelector('.subtotal').textContent='¥ '+amount.toFixed(2);
+ });
+ document.getElementById('total').textContent='¥ '+total.toFixed(2);
+ document.getElementById('details').textContent=
+ '合计计价面积 / 体积：'+measureTotal.toFixed(4)+(mode==='area'?' ㎡':' m³');
+}
+addItem();
+</script>
+</body>
+</html>
